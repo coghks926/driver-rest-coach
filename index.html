@@ -1,0 +1,1366 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>숨고르기 — 운전자 휴식 세션</title>
+<style>
+:root{color-scheme:light;--bg:#e7ece5;--panel:#f8faf5;--line:#889c8d;--text:#20382c;--muted:#445b4e;--lime:#285b45;--pink:#8b422e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif}button,input,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.55;cursor:wait}button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--pink);outline-offset:4px}
+.shell{width:min(1200px,calc(100% - 48px));margin:auto}header{border-bottom:1px solid var(--line)}.bar{min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:16px}.logo{font-size:23px;font-weight:900;letter-spacing:-.05em}.logo span{color:var(--lime)}.chip{color:var(--lime);font-size:.85rem}
+.hero{position:relative;overflow:hidden;padding:48px clamp(24px,5vw,65px);margin:28px 0 24px;background:radial-gradient(ellipse at 95% 100%,#6a394f,transparent 52%),linear-gradient(110deg,#292132,#3d2938);border:1px solid #674857;border-radius:24px}.hero::after{content:'CUE';position:absolute;right:2%;bottom:-.4em;font-size:clamp(8rem,24vw,19rem);font-weight:950;line-height:1.1;letter-spacing:-.11em;color:#ffd1bb15;pointer-events:none}.hero small{color:var(--pink);letter-spacing:.16em;font-weight:700}.hero h1{line-height:1.1;margin:14px 0;font-size:clamp(2rem,5.8vw,5rem);letter-spacing:-.075em}.hero p{color:#e7d5e5;margin:0;position:relative;z-index:1}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}button{border:1px solid var(--line);border-radius:10px;padding:.62rem .88rem;background:#302a35;color:var(--text)}button:hover{border-color:var(--lime)}button.primary,button[aria-current="step"]{background:var(--lime);color:#fbfcfc;border-color:var(--lime);font-weight:750}.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;min-width:0}h2,h3,p{margin:0 0 12px}h2{letter-spacing:-.045em}h3{font-size:1rem}.muted,footer{color:var(--muted)}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.stage{aspect-ratio:4/3;position:relative;overflow:hidden;background:radial-gradient(ellipse,#2a2031,#100f15);border:1px solid var(--line);border-radius:13px;display:grid;place-items:center}.stage video,.stage canvas{position:absolute;width:100%;height:100%;object-fit:contain;transform:scaleX(-1)}.stage span{color:var(--muted);padding:16px;text-align:center}.stage canvas{pointer-events:none}canvas.chart{display:block;width:100%;height:auto;background:#19161e;border-radius:12px}.readout{color:var(--lime);margin-top:12px;font-variant-numeric:tabular-nums}.signals{font-size:.9rem;color:var(--muted);display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}.signals b{display:block;color:var(--text)}.error{color:var(--pink)}.messages{height:265px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding-right:5px}.bubble{padding:12px 14px;border-radius:12px;background:#352b3a;white-space:pre-wrap;overflow-wrap:anywhere}.bubble.user{background:#45492e;align-self:flex-end}.bubble small{display:block;color:#f5c6d2;margin-bottom:4px}.bubble p{margin:0}textarea,input{border:1px solid #61686d;background:#17141c;color:var(--text);border-radius:10px;padding:10px;width:100%}textarea{resize:vertical;min-height:78px}label{display:block;margin-bottom:5px}.form{margin-top:14px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.85rem;color:#ded8cf}summary{cursor:pointer;color:var(--lime)}dialog{color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:16px;width:min(510px,92vw)}dialog::backdrop{background:#1e2d23a8}.breathing{height:180px;display:grid;place-items:center;position:relative}.orb{position:absolute;width:90px;height:90px;border:1px solid var(--pink);border-radius:50%;background:#643b59;box-shadow:0 0 45px #ff9eb03d;transition:transform 1s}.breathing strong{isolation:isolate;text-align:center}.tool-output{white-space:pre-wrap;overflow-wrap:anywhere}.legend{font-size:.85rem;color:var(--muted)}.legend b:first-child{color:var(--lime)}.legend b:last-child{color:var(--pink)}footer{padding:22px 0;font-size:.85rem}[hidden]{display:none!important}@media(max-width:800px){.grid{grid-template-columns:1fr}.shell{width:calc(100% - 28px)}.hero{padding:32px 22px}.signals{grid-template-columns:repeat(2,1fr)}}@media(prefers-reduced-motion:reduce){.orb{transition:none}}
+</style>
+<style>
+body{min-height:100vh;background:linear-gradient(#e9eee46b,#e9eee494),url("pine-overlook.png") center / cover fixed no-repeat #e7ece5}
+header{background:#f4f7ef;border-bottom-color:#9eae9b}
+.logo{display:flex;align-items:center;gap:11px;font-size:28px;font-weight:850;letter-spacing:-.07em}
+.brand-mark{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:#2b503d}
+.brand-mark::before{content:"";width:14px;height:14px;border:1px solid #d1e4d3;border-radius:50%;box-shadow:0 0 0 3px #d1e4d329,inset 0 0 0 3px #d1e4d329}
+.hero{isolation:isolate;background:#f0f5ef;border-color:#84998a;box-shadow:0 5px 20px #263e2d17}
+.hero h1,.hero small,.hero p{position:relative;z-index:1}
+.hero small{color:#4b6856;letter-spacing:.05em}
+.hero p{color:#445b4e}
+.hero::after{content:none}
+button{min-height:48px;background:#f1f5ed;border-color:#8a9d8c}
+button.primary{background:#2b503d;border-color:#2b503d;color:#fff}
+button.primary:hover{background:#3b674f}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline-color:#31684c}
+.modebar{display:flex;position:sticky;top:0;z-index:3;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px;margin-bottom:16px;border:1px solid var(--line);border-radius:12px;background:#f2f6ee}
+.modebar strong{margin-right:auto;color:#395745}
+.session-flow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;list-style:none;padding:0;margin:0 0 16px}
+.session-flow button{width:100%;border:1px solid var(--line);border-bottom-width:2px;color:var(--muted);background:#edf2e9;font-weight:650}
+.session-flow button:hover{border-color:#54816a;background:#e7efe5}
+.session-flow button[aria-current="step"]{border-color:#54816a;background:#dfeadf;color:#284f3b;font-weight:750}
+.session-nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin:16px 0}
+.session-active .hero{display:none}
+.session-active .modebar{margin-top:18px}
+.session-active main.shell{width:min(1560px,calc(100% - 48px))}
+.coach-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
+.card{padding:clamp(16px,2vw,24px);border-radius:15px;border-color:#819686;box-shadow:0 4px 14px #263e2d14}
+.coach-layout h2{font-size:clamp(1.3rem,2vw,1.65rem);line-height:1.25;padding-bottom:10px;border-bottom:1px solid #cad7c9}
+.coach-layout .stage{aspect-ratio:4/3;background:radial-gradient(ellipse at 50% 36%,#344d42,#202e27 76%);border:1px solid #647e6e}
+#map{aspect-ratio:4/3;object-fit:contain;border:1px solid #a3b5a6;background:#eff4ec}
+.coach-chat{display:flex;flex-direction:column}
+.coach-chat .messages{height:clamp(220px,36vh,380px);min-height:0;flex:none;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-gutter:stable}
+.coach-chat .messages>.bubble{flex:none;max-width:100%}
+.coach-chat .messages:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.coach-chat .bubble{color:#1d3327;font-size:1.0625rem;line-height:1.65}
+.coach-chat .bubble small{color:#315440;font-size:.88rem;font-weight:700}
+.coach-chat label{color:#233c2d;font-weight:700}
+.coach-chat textarea{color:#1d3327}
+.coach-chat textarea::placeholder{color:#4b6253;opacity:1}
+.coach-chat #chatStatus{color:#3a5544}
+.rest-sound{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.track-recommendation{margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#edf3eb}
+.track-recommendation a{color:var(--lime);font-weight:750;text-underline-offset:3px}
+.track-recommendation ul{margin:0;padding-inline-start:1.25rem}
+.track-recommendation li+li{margin-top:8px}
+.bubble .track-recommendation{margin-top:10px;padding:9px 11px;white-space:normal}
+.bubble .track-recommendation h3{margin-bottom:5px;font-size:.92rem}
+.bubble .track-recommendation li+li{margin-top:4px}
+.rest-sound select{width:100%;min-height:44px;padding:8px 10px;font:inherit;color:var(--text);background:#edf3eb;border:1px solid #899d8e;border-radius:9px}
+.drive-message .drive-summary{font-weight:700;margin-bottom:6px}
+.drive-message .actions{white-space:normal}
+.drive-message .actions button{flex:0 1 auto;min-height:40px}
+.drive-option{display:flex;align-items:center;gap:8px;margin-top:10px}
+.drive-option input{width:auto;accent-color:#285b45}
+.rest-link{align-self:center;color:#285b45;font-weight:700;text-underline-offset:3px}
+.chat-suggestions{margin:12px 0;padding:0;border:0}
+.chat-suggestions legend{padding:0;margin-bottom:6px;color:#445b4e;font-size:.9rem;font-weight:700}
+.chat-suggestions div{display:flex;flex-wrap:wrap;gap:6px}
+.chat-suggestions button{min-height:44px;padding:7px 12px;border-radius:14px;background:#eaf0e7;color:#294939;font-size:.92rem;text-align:left}
+.chat-suggestions button:hover{background:#dceadc}
+.stage span{color:#e8f2e7;max-width:85%}
+.stage::after{content:"";position:absolute;inset:12px;pointer-events:none;--edge:#bcdbc2ab;background:
+ linear-gradient(var(--edge),var(--edge)) left top/20px 1px,
+ linear-gradient(var(--edge),var(--edge)) left top/1px 20px,
+ linear-gradient(var(--edge),var(--edge)) right top/20px 1px,
+ linear-gradient(var(--edge),var(--edge)) right top/1px 20px,
+ linear-gradient(var(--edge),var(--edge)) left bottom/20px 1px,
+ linear-gradient(var(--edge),var(--edge)) left bottom/1px 20px,
+ linear-gradient(var(--edge),var(--edge)) right bottom/20px 1px,
+ linear-gradient(var(--edge),var(--edge)) right bottom/1px 20px;
+ background-repeat:no-repeat}
+.signals div,.compare div{background:#eaf0e8;border:1px solid #c4d2c3;border-radius:8px;padding:7px 9px}
+.signals b,.readout{font-variant-numeric:tabular-nums}
+.actions button{flex:1 1 auto}
+.bubble{background:#ecf2e9}.bubble.user{background:#dce9dd}.bubble small{color:#355b46}
+textarea,input,canvas.chart{background:#edf3eb;border-color:#899d8e}
+pre{color:#385343}
+.key-memory{display:flex;align-items:center;gap:8px;margin:12px 0}
+.key-memory input{width:auto;accent-color:#285b45}
+#match{display:inline-block;padding:5px 10px;border-radius:6px;background:#e4eee3}
+#match[data-mismatch="true"]{background:#f4e7d9;color:#783a26}
+#matchReason{white-space:pre-line;line-height:1.65;font-variant-numeric:tabular-nums}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.compare strong,.compare span{display:block}
+.compare span{font-size:.9rem;color:var(--muted)}
+.orb{background:#dceade;border-color:#61866d;box-shadow:0 0 0 12px #83ab8926}
+.legend b:last-child{color:#70508c}
+footer{padding:12px 16px;margin:0 0 20px;background:#f3f7ef;border:1px solid var(--line);border-radius:12px}
+@media(max-width:760px){body{background-attachment:scroll;background-size:auto 100vh}.session-active main.shell{width:calc(100% - 28px)}.coach-layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:540px){.modebar button{width:100%}}
+</style>
+</head>
+<body>
+<header><div class="shell bar"><div class="logo"><span class="brand-mark" aria-hidden="true"></span>숨고르기</div><button id="settings">Gemini 설정</button></div></header>
+<main class="shell">
+<section class="hero"><small>장거리 운전자를 위한 휴식 코치</small><h1>운전 전 준비하고,<br>쉼이 필요할 때 쉬어요.</h1><p>출발 전에 중립 표정을 맞춰요. 주행 중에는 표정 변화를 조용히 기록하고, 안전하게 주차한 뒤 기록과 맞춤 휴식 조언을 확인해요.</p></section>
+<div class="modebar"><strong id="modeStatus" role="status">출발 전에 중립 표정을 보정하고 주행 기록을 시작하세요.</strong><button id="park" class="primary">주행 전 준비하기</button><button id="startDrive" class="primary" hidden>주행 기록 시작</button><button id="endDrive" class="primary" hidden>주차 완료 · AI 코치 열기</button><button id="restShortcut" data-view="reset" hidden>휴식과 기록</button></div>
+<div id="workspace" hidden>
+<nav class="session-flow" aria-label="정차 세션 화면"><button type="button" data-step="coach" data-view="coach" aria-controls="coach" aria-current="step">지금 상태</button><button type="button" data-step="reset" data-view="reset" aria-controls="reset">휴식과 기록</button></nav>
+<section id="coach" aria-labelledby="coachHeading">
+<div class="coach-layout">
+<article class="card"><h2>지금 내 표정</h2><div class="stage"><span id="stageMessage">주행 기록을 시작하면 카메라가 켜져요.</span><video id="video" autoplay playsinline muted></video><canvas id="overlay" aria-hidden="true"></canvas></div>
+<div class="actions"><button id="camera" type="button" disabled>카메라 끄기</button><button id="calibrate" type="button" disabled>중립 표정 보정</button><button id="sample" type="button">예시 신호 보기</button></div><p id="visionStatus" class="muted" role="status">얼굴 영상은 이 브라우저에서 처리돼요.</p><p class="muted">출발 전에 주행 기록 시작을 누르고 편한 표정으로 정면을 보세요. 카메라와 보정이 자동으로 이어져요.</p><label class="drive-option"><input type="checkbox" id="driveVoice">주행 중 음성 휴식 안내 켜기</label><p class="muted">선택하면 긴장 쪽 표정 신호가 이어질 때 한 번만 안내해요.</p></article>
+<article class="card coach-chat"><h2 id="coachHeading">AI 휴식 코치</h2><div id="messages" class="messages" role="log" aria-label="코치 대화 기록" aria-live="polite" tabindex="0"><div class="bubble"><small>숨고르기</small><p>방금까지의 운전에서 어떤 일이 있었나요? 지금 몸과 마음 상태를 한 문장으로 적어 주세요.</p></div></div>
+<template id="driveMessage"><div class="bubble drive-message"><small>숨고르기 · 주행 요약</small><p class="drive-summary"></p><p class="drive-advice" role="status"></p><div class="actions"><button type="button" class="listen-drive" hidden>조언 듣기</button><button type="button" class="details-drive">기록 자세히 보기</button><button type="button" class="retry-drive" hidden>Gemini 조언 다시 받기</button><a class="rest-link" href="https://www.google.com/maps/search/?api=1&amp;query=%EB%82%B4%20%EC%A3%BC%EB%B3%80%20%EC%A1%B8%EC%9D%8C%EC%89%BC%ED%84%B0" target="_blank" rel="noopener noreferrer">지도에서 주변 졸음쉼터 찾기</a></div></div></template>
+<form class="form" id="chatForm">
+  <fieldset class="chat-suggestions"><legend>추천 문장</legend><div>
+    <button type="button" data-suggestion data-rotating-suggestion>끼어들기 때문에 아직 긴장돼요.</button>
+    <button type="button" data-suggestion data-rotating-suggestion>오래 운전해서 눈이 무겁고 피곤해요.</button>
+    <button type="button" id="positiveSuggestion" data-suggestion>나 이제 괜찮아. 기분도 좋아.</button>
+  </div></fieldset>
+  <label for="message">지금 몸과 마음 상태</label><textarea id="message" required maxlength="1000" placeholder="예를 들어, 차가 갑자기 끼어들어서 아직 긴장돼요."></textarea>
+  <div class="actions"><button class="primary" id="send">보내기</button><button type="button" id="voiceInput">음성 입력</button><button type="button" id="sampleChat">불일치 예시 넣기</button></div>
+  <p id="voiceStatus" class="muted" role="status"></p>
+</form><p id="chatStatus" class="muted" role="status"></p></article>
+<article class="card"><h2>정서 좌표</h2><p id="mapIntro" class="muted">가로축은 긍정과 부정, 세로축은 각성과 이완을 나타내요.</p><canvas id="map" class="chart" width="480" height="416" role="img" aria-label="Russell 정서 좌표"></canvas><p class="readout" id="reading">분석 대기</p><div class="signals" id="signals"></div><details id="signalDetails" hidden><summary>웹캠 표정 신호 보기</summary><pre id="signalValues"></pre></details></article>
+<article class="card"><h2>표정과 문장 비교</h2><p class="readout" id="match" role="status">대화 대기</p><p class="muted" id="matchReason">입력 순간의 표정과 문장의 정서 방향을 비교해요.</p><p class="muted">표정은 관찰 신호예요. 실제 기분은 본인이 확인할 수 있어요.</p><details><summary>현재 시스템 프롬프트</summary><pre id="prompt"></pre></details></article>
+</div>
+
+</section>
+<section id="reset" class="grid" hidden>
+<article class="card"><h2>정차 중 30초 호흡</h2><p class="muted">4초 들이쉬고 6초 내쉬는 호흡을 3번 반복해요. 편한 속도로 따라오세요.</p><div class="breathing"><div class="orb" id="orb"></div><strong id="breathLabel">준비</strong></div><div class="actions"><button class="primary" id="breath">30초 호흡 시작</button><button id="card">휴식 카드 만들기</button></div><p class="muted" id="toolStatus" role="status"></p><p class="tool-output" id="cueCard"></p>
+<section class="rest-sound" aria-labelledby="soundHeading"><h3 id="soundHeading">휴식 사운드</h3><p id="soundHint" class="muted"></p><label for="soundChoice">사운드 선택</label><select id="soundChoice"><option value="quiet">숲속의 숨</option><option value="still">잔잔한 물결</option><option value="light">아침빛</option></select><div class="actions"><button id="playSound">24초 사운드 재생</button></div><p id="soundStatus" class="muted" role="status"></p>
+<div class="track-recommendation"><h3>지금 들을 만한 곡</h3><p id="trackReason" class="muted"></p><ul id="trackList" aria-label="YouTube에서 검색할 추천곡"></ul></div></section></article>
+<article class="card"><h2>정차 세션 전후 기록</h2><div class="compare"><div><strong>휴식 전 표정</strong><span id="beforePoint">측정 대기</span></div><div><strong>휴식 후 표정</strong><span id="afterPoint">기록 대기</span></div></div><p id="compareStatus" class="muted" role="status"></p><p class="legend"><b>● Valence</b>　<b>● Arousal</b></p><canvas id="timeline" class="chart" width="540" height="300" role="img" aria-label="시계열 정서 변화"></canvas><p id="record" class="muted" role="status">표정 확인이나 대화를 시작하면 변화가 기록돼요.</p><p id="logStorageStatus" class="muted">최근 720건은 같은 탭에서 새로고침해도 남아요.</p><div class="actions"><button id="after">휴식 후 표정 기록</button><button id="csv">CSV 내려받기</button></div></article>
+</section>
+<div id="resetNav" class="session-nav" hidden><button data-view="coach">지금 상태로 돌아가기</button><button id="finishSession" class="primary">세션 마치고 화면 잠그기</button></div>
+</div><footer>안전하게 주차한 상태에서만 사용하세요. 표정과 그래프는 졸음 감지나 운전 가능 여부 판정에 사용할 수 없어요. 정서 보조 도구이며 전문 의료·심리상담을 대체할 수 없어요. Gemini 사용 시 입력 문장과 파생 정서 지표가 Google로 전송돼요. 얼굴 영상과 랜드마크는 전송하지 않아요. 음성 입력을 선택하면 브라우저가 음성을 외부 인식 서비스에 보낼 수 있어요.</footer>
+</main>
+<dialog id="dialog"><form id="keyForm"><h2>Gemini 연결</h2><p class="muted">같은 탭에서 새로고침할 때 키를 유지할 수 있어요. 연결 해제를 누르면 저장된 키도 지워져요.</p><label for="key">내 Gemini API 키</label><input id="key" type="password" autocomplete="off" spellcheck="false"><label for="model">모델 ID</label><input id="model" value="gemini-3.5-flash-lite" pattern="[a-zA-Z0-9._-]+" required><div class="actions"><button type="button" data-gemini-model="gemini-3.5-flash-lite">3.5 Flash-Lite</button><button type="button" data-gemini-model="gemini-3.8-flash">3.8 Flash</button></div><label class="key-memory"><input id="rememberKey" type="checkbox">이 탭에서 키 기억하기</label><p id="keyStatus" class="error" role="status" hidden></p><div class="actions"><button class="primary">적용</button><button type="button" id="testGemini">연결 테스트</button><button type="button" id="clearKey">연결 해제</button><button type="button" id="closeSettings">닫기</button></div></form></dialog>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const clamp = n => Math.max(-1, Math.min(1,n));
+const labels = ['기쁨','가라앉음','놀람','분노','긴장','평온','중립'];
+const coordinates = [[.82,.48],[-.78,-.64],[.12,.88],[-.83,.79],[-.65,.65],[.55,-.68],[0,0]];
+const sample = {mode:'예시',emotion:'긴장',v:-.56,a:.58,distribution:[.02,.11,.05,.07,.71,.01,.03]};
+let state = null, stream = null, landmarker = null, loading = false;
+let lastFrame = -1, lastInference = 0, lastLog = 0, lastPoint = 0;
+let recentTension = 0, lastTensionSample = 0;
+let baseline = {}, calibration = null, key = '', model = 'gemini-3.5-flash-lite';
+let rememberKey = false;
+const geminiSessionKey = 'driver-rest-gemini';
+let pending = false, breathTimer = 0, lastMessage = '';
+let lastMusicMood = '';
+let parked = false, sessionId = 0, firstPoint = null, recoveryPoint = null;
+let driving = false, driveStarted = 0, driveStopped = 0, lastDriveSample = 0;
+let drivePreparing = false;
+let driveVoiceEnabled = false, driveVoiceSpoken = false;
+let recognition = null, speechButton = null;
+let voiceConversation = false;
+const driveSamples = [];
+let restAudio = null, soundTimer = 0;
+const requests = new Set();
+const logs = [], history = [];
+let timelineSessionStart=0, restBaselineCaptured=false;
+const emotionLogKey='driver-rest-emotion-log';
+const logLimit=720;
+const driveLogEvent='주행 중 표정 신호';
+const mapTrail = [];
+const drivingSuggestions = [
+  ['차가 갑자기 끼어들어서 아직 긴장돼요.','합류할 때 놀라서 손이 아직 떨려요.','빗길을 지나오느라 긴장이 안 풀려요.'],
+  ['오래 운전해서 눈이 무겁고 피곤해요.','운전을 오래 했더니 어깨도 뻐근하고 지쳐요.','쉬지 않고 왔더니 졸리고 집중이 안 돼요.'],
+  ['정체가 길어서 답답하고 짜증이 나요.','길을 두 번 잘못 들어서 답답해요.','뒤차가 바짝 따라와서 신경이 쓰이고 답답했어요.'],
+  ['안전하게 주차하니까 마음이 좀 편해졌어요.','복잡한 길을 빠져나오니 이제 좀 안심돼요.','차를 세우고 한숨 돌리니 마음이 편해요.']
+];
+const positiveSuggestions = [
+  '나 이제 괜찮아. 기분도 좋아.',
+  '지금은 괜찮아요. 기분도 한결 좋아졌어요.',
+  '이제는 마음이 편하고 기분도 좋아요.',
+  '한숨 돌리고 나니까 괜찮아요. 지금은 기분이 좋아요.'
+];
+
+$('settings').disabled=true;
+try {
+  const saved=JSON.parse(sessionStorage.getItem(geminiSessionKey) || 'null');
+  if (typeof saved?.key==='string' && saved.key && /^[a-zA-Z0-9._-]+$/.test(saved.model || '')) {
+    key=saved.key; model=saved.model; rememberKey=true;
+    $('settings').textContent='Gemini 키 설정됨';
+  }
+} catch {
+  // The app also runs in browsers that disable session storage for local files.
+}
+restoreEmotionLogs();
+$('park').onclick=() => {
+  sessionId++;
+  timelineSessionStart=Date.now();
+  restBaselineCaptured=false;
+  updateSuggestions();
+  history.length=0; lastMessage=''; lastMusicMood='';
+  driveSamples.length=0;
+  firstPoint=null; recoveryPoint=null;
+  $('messages').replaceChildren();
+  bubble('숨고르기','방금까지의 운전에서 어떤 일이 있었나요? 지금 몸과 마음 상태를 한 문장으로 적어 주세요.');
+  for (const id of ['chatStatus','toolStatus','cueCard']) $(id).textContent='';
+  $('message').value='';
+  $('match').textContent='대화 대기';
+  $('match').removeAttribute('data-mismatch');
+  $('matchReason').textContent='입력 순간의 표정과 문장의 정서 방향을 비교해요.';
+  $('prompt').textContent=systemPrompt(contextFor('',null));
+  $('record').textContent='표정 확인이나 대화를 시작하면 변화가 기록돼요.';
+  $('timeline').setAttribute('aria-label','시계열 정서 변화');
+  drawTimeline(); showComparison();
+  parked=true;
+  document.body.classList.add('session-active');
+  $('workspace').hidden=false;
+  $('park').hidden=true;
+  $('restShortcut').hidden=false;
+  $('startDrive').hidden=false;
+  $('settings').disabled=false;
+  $('modeStatus').textContent='정차 세션 열림';
+  showStep('coach');
+};
+$('finishSession').onclick=() => {
+  parked=false;
+  sessionId++;
+  document.body.classList.remove('session-active');
+  for (const request of requests) request.abort();
+  stopCamera();
+  showState(null);
+  finishBreath('준비');
+  stopRestSound();
+  stopVoice();
+  $('soundStatus').textContent='';
+  $('stageMessage').textContent='주행 기록을 시작하면 카메라가 켜져요.';
+  $('visionStatus').textContent='얼굴 영상은 이 브라우저에서 처리돼요.';
+  $('workspace').hidden=true;
+  $('restShortcut').hidden=true;
+  $('startDrive').hidden=true;
+  $('park').hidden=false;
+  $('settings').disabled=true;
+  $('modeStatus').textContent='출발 전에 중립 표정을 보정하고 주행 기록을 시작하세요.';
+  $('park').focus();
+};
+
+
+$('startDrive').onclick=() => {
+  const resuming=driving && Boolean(driveStopped);
+  if (!parked && !resuming) return;
+  if (drivePreparing) {
+    if (resuming) { sessionId++; stopCamera(); }
+    else cancelDrivePreparation();
+    $('visionStatus').textContent='주행 기록 준비를 취소했어요.';
+    return;
+  }
+  showStep('coach');
+  drivePreparing=true;
+  calibration=[];
+  $('startDrive').textContent='시작 취소';
+  $('visionStatus').textContent='편한 표정으로 정면을 봐 주세요. 보정이 끝나면 기록을 시작해요.';
+  if (!stream && !loading) startCamera();
+};
+
+function cancelDrivePreparation() {
+  if (drivePreparing) calibration=null;
+  drivePreparing=false;
+  $('startDrive').textContent=driving && driveStopped ? '주행 기록 이어하기' : '주행 기록 시작';
+}
+
+function beginDrive() {
+  const resuming=driving && Boolean(driveStopped);
+  cancelDrivePreparation();
+  parked=false; driving=true; sessionId++;
+  driveVoiceEnabled=$('driveVoice').checked && canSpeak();
+  if (!resuming) driveVoiceSpoken=false;
+  for (const request of requests) request.abort();
+  finishBreath('준비'); stopRestSound();
+  stopVoice();
+  showState(null);
+  const now=Date.now();
+  if (resuming) driveStarted+=now-driveStopped;
+  else { driveSamples.length=0; driveStarted=now; }
+  driveStopped=0; lastDriveSample=0;
+  $('startDrive').textContent='주행 기록 시작';
+  $('endDrive').textContent='주차 완료 · AI 코치 열기';
+  $('camera').textContent='기록 일시정지';
+  $('endDrive').classList.add('primary');
+  setDriveControls(true);
+  $('settings').disabled=true;
+  $('startDrive').hidden=true;
+  $('restShortcut').hidden=true;
+  $('endDrive').hidden=false;
+  $('modeStatus').textContent='주행 기록 중 · 주차한 뒤 확인하세요';
+}
+
+$('endDrive').onclick=() => {
+  if (!driving) return;
+  if (drivePreparing) {sessionId++;stopCamera();}
+  if (driveVoiceSpoken) window.speechSynthesis.cancel();
+  driving=false; parked=true;
+  $('camera').textContent='카메라 끄기';
+  setDriveControls(false);
+  $('workspace').hidden=false;
+  $('settings').disabled=false;
+  $('startDrive').hidden=false;
+  $('startDrive').textContent='주행 기록 시작';
+  $('restShortcut').hidden=false;
+  $('endDrive').hidden=true;
+  $('modeStatus').textContent='정차 세션 · 주행 기록 검토';
+  const lastSample=driveSamples.at(-1);
+  firstPoint=state || (lastSample ? {...lastSample,mode:lastSample.source} : null);
+  recoveryPoint=null;
+  restBaselineCaptured=false;
+  showComparison();
+  for (const sample of driveSamples) logs.push({...sample,event:driveLogEvent});
+  if (logs.length>logLimit) logs.splice(0,logs.length-logLimit);
+  saveEmotionLogs();
+  drawTimeline();
+  showStep('coach');
+  addDriveMessage();
+};
+
+function addDriveMessage() {
+  const message=$('driveMessage').content.firstElementChild.cloneNode(true);
+  const advice=message.querySelector('.drive-advice');
+  const listen=message.querySelector('.listen-drive');
+  const retry=message.querySelector('.retry-drive');
+  const last=driveSamples.at(-1), tripSession=sessionId;
+  const summary=message.querySelector('.drive-summary');
+  summary.textContent=last ?
+    `주행 기록 ${Math.round(((driveStopped || Date.now())-driveStarted)/1000)}초 · 얼굴 신호 ${driveSamples.length}건 · 마지막 V ${last.v.toFixed(2)} / A ${last.a.toFixed(2)}` :
+    '주행 중 얼굴 신호를 기록하지 못했어요.';
+  message.querySelector('.details-drive').onclick=() => {if (parked) showStep('reset');};
+  const getAdvice=() => {if (sessionId===tripSession) reviewDrive(advice,listen,retry);};
+  retry.onclick=getAdvice;
+  if (last) appendChatTracks(message,'',last);
+  const messages=$('messages');
+  messages.append(message);
+  messages.scrollTop=messages.scrollHeight;
+  getAdvice();
+}
+
+function setDriveControls(locked) {
+  for (const control of $('workspace').querySelectorAll('button,input,textarea,select,a,summary')) {
+    if (control!==$('camera')) control.inert=locked;
+  }
+}
+
+function maybeSuggestDriveBreak() {
+  if (!driveVoiceEnabled || driveVoiceSpoken || driveSamples.length<4) return;
+  const recent=driveSamples.slice(-4);
+  const sustained=recent.every((sample,i) => sample.v<-.3 && sample.a>.25 &&
+    (i===0 || sample.time-recent[i-1].time<=7000));
+  if (!sustained) return;
+  driveVoiceSpoken=true;
+  const notice=new window.SpeechSynthesisUtterance('휴식이 필요하다면, 안전하게 주차할 수 있는 곳에서 잠시 쉬어가세요.');
+  notice.lang='ko-KR';
+  notice.rate=.94;
+  window.speechSynthesis.speak(notice);
+}
+
+function showStep(step) {
+  if (step==='reset' && !restAudio) recommendSound();
+  if (step==='reset') {
+    recommendTrack();
+    if (!restBaselineCaptured && state) {
+      firstPoint=state;
+      restBaselineCaptured=true;
+      log('휴식 전 표정');
+      showComparison();
+    }
+    drawTimeline();
+  }
+  for (const item of document.querySelectorAll('[data-step]')) {
+    const id=item.dataset.step, selected=id===step;
+    $(id).hidden=!selected;
+    if (selected) item.setAttribute('aria-current','step');
+    else item.removeAttribute('aria-current');
+  }
+  $('resetNav').hidden=step!=='reset';
+  const heading=step==='coach' ? $('coachHeading') : $(step).querySelector('h2');
+  heading.tabIndex=-1;
+  heading.focus();
+}
+for (const button of document.querySelectorAll('[data-view]')) button.onclick=() => showStep(button.dataset.view);
+
+function mapExpression(features, priorTension=0) {
+  const feature = name => Math.max(0,(features[name] || 0)-(baseline[name] || 0)-.008);
+  const pair = name => {
+    const left=feature(name+'Left'), right=feature(name+'Right');
+    return .7*Math.max(left,right)+.3*Math.min(left,right);
+  };
+  const smile = pair('mouthSmile'), frown = pair('mouthFrown');
+  const wide = pair('eyeWide'), brow = pair('browDown');
+  const jaw = feature('jawOpen'), inner = feature('browInnerUp');
+  const down = pair('eyeLookDown'), stretch = pair('mouthStretch');
+  const press = pair('mouthPress'), squint = pair('eyeSquint');
+  const pout = Math.max(feature('mouthPucker'),feature('mouthFunnel')*.65,feature('mouthShrugLower')*.75);
+  const poutWithOtherCues = Math.min(pout,Math.max(frown,inner,down*.35));
+  const sadness = (5.5*frown + 1.85*inner + 1.5*Math.min(inner,down) + 3.3*poutWithOtherCues) *
+    (1-.8*clamp(Math.max(wide,jaw,brow)*1.8));
+  const anger = 6.2*brow + 2.4*Math.min(brow,press) + 1.8*Math.min(brow,squint) +
+    2.2*Math.min(press,squint)*(1-clamp(smile*8));
+  const surprise = 2.1*wide + .8*jaw + 1.8*Math.min(wide,jaw);
+  const stiffness = Math.max(2.2*press,3.4*Math.min(press,Math.max(squint,feature('mouthClose')))) *
+    (1-clamp(Math.max(smile,pout,jaw)*4));
+  const tension = 3.4*stretch + 2.7*Math.min(inner,wide+stretch) + 1.7*Math.min(wide,press) + stiffness;
+  const negativeEvidence = Math.max(sadness,anger,tension);
+  const joy = Math.max(0,3.2*smile + Math.min(smile,squint) - .75*negativeEvidence);
+  const softSmile = Math.max(0,Math.min(1,(smile-.008)/.042,(.36-smile)/.15));
+  const activation = Math.max(wide,brow,jaw*.75,stretch,press*.65,frown,inner*.4);
+  const tensionNow = clamp(Math.max(anger,tension));
+  const release = .75*Math.max(0,priorTension-tensionNow-.25) *
+    Math.max(0,1-Math.max(activation,pout)/.12);
+  const calm = Math.max(release,.92*softSmile*Math.max(0,1-Math.max(0,activation-.045)/.275)) *
+    (1-clamp(negativeEvidence/.46))**2;
+  const scores = [joy,sadness,surprise,anger,tension,calm];
+  const peak = Math.max(...scores);
+  const neutralThreshold = .12;
+  const strength = Math.sqrt(clamp(Math.max(0,(peak-neutralThreshold)/.57)));
+  const weights = [...scores.map(score => score**3),neutralThreshold**3];
+  const total = weights.reduce((sum,w) => sum+w,0);
+  const neutral = coordinates.length-1;
+  const distribution = weights.map((weight,i) => strength ? weight/total : Number(i===neutral));
+  const dominant = scores.indexOf(peak);
+  const [v,a] = coordinates[dominant].map(value => strength ? strength*value : 0);
+  const signals={smile,brow,press,squint,wide,jaw,stretch,pout,stiffness,release,sadness,anger,tension,calm};
+  return {mode:'웹캠',emotion:labels[strength ? dominant : neutral],v,a,distribution,signals};
+}
+
+function drawMap() {
+  const canvas = $('map');
+  const logicalWidth=480, logicalHeight=416;
+  const pixelRatio=window.devicePixelRatio || 1;
+  const layoutScale=Math.min(canvas.clientWidth/logicalWidth,canvas.clientHeight/logicalHeight) || 1;
+  const widthPx=Math.max(1,Math.round(logicalWidth*layoutScale*pixelRatio));
+  const heightPx=Math.max(1,Math.round(logicalHeight*layoutScale*pixelRatio));
+  if (canvas.width!==widthPx) canvas.width=widthPx;
+  if (canvas.height!==heightPx) canvas.height=heightPx;
+  const ctx=canvas.getContext('2d');
+  ctx.setTransform(widthPx/logicalWidth,0,0,heightPx/logicalHeight,0,0);
+  const cx = 240, cy = 208;
+  const left = 40, top = 48, width = 400, height = 320;
+  const xScale = 160, yScale = 120;
+  ctx.clearRect(0,0,logicalWidth,logicalHeight);
+  ctx.beginPath();
+  ctx.roundRect(left,top,width,height,18);
+  ctx.fillStyle = '#fcfdfb';
+  ctx.fill();
+  ctx.strokeStyle = '#95aa97';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.strokeStyle = '#cdd9cf';
+  for (const tick of [-1,-.5,.5,1]) {
+    const x=cx+tick*xScale, y=cy+tick*yScale;
+    ctx.moveTo(x,top+22); ctx.lineTo(x,top+height-22);
+    ctx.moveTo(left+22,y); ctx.lineTo(left+width-22,y);
+  }
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.strokeStyle = '#526d5e';
+  ctx.lineWidth = 2;
+  ctx.moveTo(cx,top+12); ctx.lineTo(cx,top+height-12);
+  ctx.moveTo(left+12,cy); ctx.lineTo(left+width-12,cy);
+  ctx.stroke();
+
+  ctx.font = '700 17px "Malgun Gothic", system-ui';
+  ctx.fillStyle = '#294639';
+  ctx.textAlign = 'center';
+  ctx.fillText('각성',cx,31);
+  ctx.fillText('이완',cx,396);
+  ctx.fillText('부정',left+28,cy-9);
+  ctx.fillText('긍정',left+width-28,cy-9);
+
+  ctx.font = '600 15px "Malgun Gothic", system-ui';
+  ctx.fillStyle = '#3e5a4b';
+  ctx.textAlign = 'left';
+  ctx.fillText('긴장 · 분노',left+15,top+22);
+  ctx.fillText('우울 · 피로',left+15,top+height-14);
+  ctx.textAlign = 'right';
+  ctx.fillText('기쁨 · 활력',left+width-15,top+22);
+  ctx.fillText('평온 · 이완',left+width-15,top+height-14);
+
+  if (!state) {
+    ctx.beginPath(); ctx.arc(cx,cy,3,0,Math.PI*2); ctx.fillStyle='#819889'; ctx.fill();
+    return;
+  }
+  const x=cx+xScale*state.v, y=cy-yScale*state.a;
+  if (mapTrail.length>1) {
+    ctx.strokeStyle = '#447a629c';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cx+xScale*mapTrail[0].v,cy-yScale*mapTrail[0].a);
+    for (const point of mapTrail.slice(1)) ctx.lineTo(cx+xScale*point.v,cy-yScale*point.a);
+    ctx.lineTo(x,y);
+    ctx.stroke();
+  }
+  ctx.beginPath(); ctx.arc(x,y,14,0,Math.PI*2); ctx.fillStyle='#4a816a36'; ctx.fill();
+  ctx.beginPath(); ctx.arc(x,y,7,0,Math.PI*2); ctx.fillStyle='#235a42'; ctx.fill();
+  ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.stroke();
+}
+
+function showState(next) {
+  if (!next || next.mode!==state?.mode) mapTrail.length=0;
+  if (next?.mode==='웹캠') {
+    const now=performance.now();
+    if (!mapTrail.length || now-mapTrail.at(-1).time>=450) {
+      mapTrail.push({v:next.v,a:next.a,time:now});
+      if (mapTrail.length>14) mapTrail.shift();
+    }
+  }
+  state=next;
+  const diagnostics=$('signalDetails');
+  diagnostics.hidden=!state?.signals;
+  if (state?.signals && diagnostics.open) showSignalValues();
+  $('reading').textContent=state ? `${state.mode} · ${state.emotion} · V ${state.v.toFixed(2)} / A ${state.a.toFixed(2)}` : '분석 대기';
+  $('map').setAttribute('aria-label', 'Russell 정서 좌표 · '+$('reading').textContent);
+  $('signals').replaceChildren();
+  if (state) state.distribution.forEach((prob,i) => {
+    const item=document.createElement('div'), score=document.createElement('b');
+    item.textContent=labels[i]; score.textContent=Math.round(prob*100)+'%';
+    item.append(score); $('signals').append(item);
+  });
+  drawMap();
+}
+function showSignalValues() {
+  if (!state?.signals) return;
+  const {smile,brow,press,squint,wide,jaw,stretch,pout,stiffness,release,sadness,anger,tension,calm}=state.signals;
+  $('signalValues').textContent=[
+    ['미소',smile],['눈썹 내림',brow],['입술 압박',press],['눈 찡그림',squint],
+    ['눈 크게 뜸',wide],['턱 열림',jaw],['입 가로 당김',stretch],['입술 내밂',pout],
+    ['얼굴 굳음 신호',stiffness],['최근 긴장 감소 신호',release],
+    ['가라앉음 후보',sadness],['분노 후보',anger],['긴장 후보',tension],['평온 후보',calm]
+  ].map(([name,value])=>`${name} ${value.toFixed(3)}`).join('\n');
+}
+$('signalDetails').ontoggle=showSignalValues;
+
+function stopCamera() {
+  if (driving && stream && !driveStopped) driveStopped=Date.now();
+  cancelDrivePreparation();
+  stream?.getTracks().forEach(track => track.stop());
+  stream=null; $('video').srcObject=null;
+  $('overlay').getContext('2d').clearRect(0,0,$('overlay').width,$('overlay').height);
+  $('stageMessage').hidden=false; $('camera').disabled=true;
+  $('camera').textContent='카메라 끄기';
+  $('calibrate').disabled=true; calibration=null; baseline={};
+  recentTension=0; lastTensionSample=0;
+  if (driving && driveStopped) {
+    driveVoiceEnabled=false;
+    if (driveVoiceSpoken) window.speechSynthesis.cancel();
+    $('startDrive').hidden=false;
+    $('endDrive').textContent='주차 후 기록 마치기';
+    $('endDrive').classList.remove('primary');
+    $('modeStatus').textContent='기록 일시 중지 · 기존 기록 유지';
+    $('stageMessage').textContent='카메라와 주행 기록이 일시 중지됐어요.';
+  }
+}
+
+function frame(time) {
+  if (!stream) return;
+  const video=$('video'), canvas=$('overlay'), ctx=canvas.getContext('2d');
+  if (video.readyState>=2 && video.currentTime!==lastFrame && time-lastInference>=65) {
+    lastFrame=video.currentTime; lastInference=time;
+    let result;
+    try { result=landmarker.detectForVideo(video,time); }
+    catch { stopCamera(); showState(null); $('visionStatus').textContent='분석이 중단됐어요. 안전하게 주차한 상태에서 다시 시도해 주세요.'; return; }
+    if (canvas.width!==video.videoWidth || canvas.height!==video.videoHeight) {
+      canvas.width=video.videoWidth; canvas.height=video.videoHeight;
+    }
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    const points=result.faceLandmarks[0], categories=result.faceBlendshapes[0]?.categories;
+    if (points && categories) {
+      ctx.fillStyle='#a6e9ff';
+      for (const point of points) {
+        ctx.beginPath(); ctx.arc(point.x*canvas.width,point.y*canvas.height,1.25,0,Math.PI*2); ctx.fill();
+      }
+      const features=Object.fromEntries(categories.map(({categoryName,score}) => [categoryName,score]));
+      if (calibration) {
+        calibration.push(features);
+        if (calibration.length===15) {
+          baseline=Object.fromEntries(Object.keys(features).map(name => [name,calibration.reduce((s,f) => s+f[name],0)/15]));
+          calibration=null;
+          recentTension=0; lastTensionSample=0;
+          if (drivePreparing && (parked || driveStopped)) beginDrive();
+        }
+      }
+      $('calibrate').disabled=Boolean(calibration);
+      $('visionStatus').textContent=calibration ? `편한 표정을 유지해 주세요 (${calibration.length}/15)` : Object.keys(baseline).length ? '중립 표정 보정 적용 중 · 얼굴 영상은 브라우저 내부 처리' : '얼굴 영상은 브라우저 내부 처리';
+      const elapsed=time-lastTensionSample;
+      const priorTension=elapsed<400 ? recentTension*Math.exp(-elapsed/1700) : 0;
+      const next=mapExpression(features,calibration ? 0 : priorTension);
+      recentTension=calibration ? 0 : clamp(Math.max(priorTension,next.signals.anger,next.signals.tension));
+      lastTensionSample=time;
+      if (time-lastPoint>=170 || !state) { showState(next); lastPoint=time; }
+      if (driving && !driveStopped) {
+        if (!lastDriveSample || time-lastDriveSample>=5000) {
+          driveSamples.push({time:new Date(),v:next.v,a:next.a,emotion:next.emotion,source:'웹캠'});
+          if (driveSamples.length>logLimit) driveSamples.shift();
+          saveEmotionLogs();
+          lastDriveSample=time;
+          maybeSuggestDriveBreak();
+        }
+      } else if (!driving) {
+        if (!calibration && (!lastLog || time-lastLog>=5000)) { log('웹캠 관찰',next); lastLog=time; }
+      }
+    } else {
+      if (drivePreparing) calibration=[];
+      recentTension=0; lastTensionSample=0;
+      if (state) showState(null);
+      $('calibrate').disabled=true;
+      $('visionStatus').textContent='얼굴이 화면에 들어오도록 위치를 맞춰 주세요.';
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+$('camera').onclick=() => {
+  if (!(parked || driving) || !stream) return;
+  stopCamera(); showState(null);
+  if (driving) {
+    $('visionStatus').textContent='지금까지의 좌표 기록이 이 세션에 남아 있어요.';
+    return;
+  }
+  $('stageMessage').textContent='주행 기록을 시작하면 카메라가 켜져요.';
+  $('visionStatus').textContent='카메라가 꺼졌어요.';
+};
+async function startCamera() {
+  if (loading || (!parked && !(driving && driveStopped && drivePreparing)) || stream) return;
+  const activeSession=sessionId;
+  loading=true; $('camera').disabled=true; $('sample').disabled=true;
+  $('visionStatus').textContent='표정 분석 모델을 불러오는 중이에요.';
+  try {
+    if (!navigator.mediaDevices?.getUserMedia) throw new Error('카메라는 HTTPS 또는 localhost에서 열어 주세요.');
+    if (!landmarker) {
+      const root='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22-rc.20250304';
+      const {FilesetResolver,FaceLandmarker}=await import(root+'/vision_bundle.mjs');
+      landmarker=await FaceLandmarker.createFromOptions(await FilesetResolver.forVisionTasks(root+'/wasm'),{
+        baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/latest/face_landmarker.task'},
+        runningMode:'VIDEO',numFaces:1,outputFaceBlendshapes:true
+      });
+    }
+    if (activeSession!==sessionId) return;
+    const grantedStream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480}},audio:false});
+    if (activeSession!==sessionId) {grantedStream.getTracks().forEach(track => track.stop()); return;}
+    stream=grantedStream;
+    for (const track of stream.getVideoTracks()) track.onended=() => {stopCamera();showState(null);$('visionStatus').textContent='카메라 연결이 종료됐어요.';};
+    $('video').srcObject=stream; await $('video').play();
+    if (activeSession!==sessionId) return;
+    $('stageMessage').hidden=true;
+    showState(null); lastFrame=-1; lastLog=0;
+    requestAnimationFrame(frame);
+  } catch (error) {
+    if (activeSession!==sessionId) return;
+    stopCamera();
+    $('visionStatus').textContent=error.name==='NotAllowedError' ? '카메라 접근 권한을 허용해 주세요.' : `카메라를 시작하지 못했어요. ${error.message}`;
+  } finally {loading=false; $('camera').disabled=!stream; $('sample').disabled=false;}
+}
+$('calibrate').onclick=() => {calibration=[]; $('calibrate').disabled=true;};
+function useSample() {
+  if (loading) return;
+  stopCamera(); showState(sample); log('예시 표정 확인',sample);
+  $('stageMessage').textContent='예시 모드 · 카메라 입력 없음';
+  $('visionStatus').textContent='재현용 긴장 신호를 사용 중이에요.';
+}
+$('sample').onclick=useSample;
+$('sampleChat').onclick=() => { if (loading) return; useSample(); $('message').value='나 이제 괜찮아. 기분도 좋아.'; $('message').focus(); };
+function updateSuggestions() {
+  const buttons=[...document.querySelectorAll('[data-rotating-suggestion]')];
+  const previous=new Set(buttons.map(button => button.textContent.trim()));
+  const groups=[...drivingSuggestions];
+  for (const button of buttons) {
+    const [group]=groups.splice(Math.floor(Math.random()*groups.length),1);
+    const choices=group.filter(text => !previous.has(text));
+    button.textContent=choices[Math.floor(Math.random()*choices.length)];
+  }
+  const positive=$('positiveSuggestion');
+  const alternatives=positiveSuggestions.filter(text => text!==positive.textContent.trim());
+  positive.textContent=alternatives[Math.floor(Math.random()*alternatives.length)];
+}
+for (const button of document.querySelectorAll('[data-suggestion]')) {
+  button.onclick=() => {
+    const message=$('message');
+    message.value=button.textContent.trim();
+    message.focus();
+    message.setSelectionRange(message.value.length,message.value.length);
+  };
+}
+
+function textSignal(text) {
+  const positive = /괜찮|자신 있|기대|신난|편하|편해|안심|안도|좋아|할 수 있/g;
+  const negative = /안 괜찮|괜찮지 않|졸려|졸리|답답|짜증|화나|피곤|지쳐|긴장|걱정|불안|떨려|두렵|막막|힘들|망할|싫어/g;
+  const negatives = text.match(negative)?.length || 0;
+  const positives = text.replace(negative,'').match(positive)?.length || 0;
+  return {v:clamp((positives-negatives)*.55),pos:positives,neg:negatives};
+}
+function contextFor(text, face) {
+  const t=textSignal(text);
+  const comparable=face && Math.abs(t.v)>=.25 && Math.abs(face.v)>=.24;
+  const mismatch=comparable && Math.sign(t.v)!==Math.sign(face.v);
+  const tone=mismatch ? '조심스럽게 확인하는 위로형' : (face?.v<-.25 || t.v<-.25) ? '차분한 코칭형' : (face?.a<-.3) ? '부담을 낮추는 활력형' : '간결한 휴식 코칭형';
+  return {currentEmotion:face?.emotion ?? null,valence:face ? +face.v.toFixed(2) : null,arousal:face ? +face.a.toFixed(2) : null,textValence:t.v,isIncongruent:comparable ? Boolean(mismatch) : null,source:face?.mode ?? '텍스트만',tone};
+}
+function systemPrompt(context) {
+  return `너는 장거리 운전자가 안전하게 주차한 동안 사용하는 휴식 코치 숨고르기다. 다음 JSON은 시스템이 계산한 관찰 신호다.
+${JSON.stringify(context,null,2)}
+지정된 tone으로 자연스러운 한국어를 쓰고, 사용자가 말한 상황을 짧게 짚어라. 앞선 대화와 같은 위로 문구, 문장 구조, 휴식 행동을 그대로 반복하지 마라. 표정과 문장이 엇갈리면 표정이 실제 기분을 뜻한다고 단정하지 말고 한 번 확인하라. 예시 신호는 실제 관측으로 표현하지 마라.
+정차 중 가능한 짧은 대처를 상황에 맞게 한두 가지 골라 제안하라. 갑작스러운 끼어들기라면 손이나 어깨 힘 풀기, 정체나 길 찾기 스트레스라면 화면을 잠시 내려놓거나 다음 경로를 차분히 정리하기, 답답함이 남으면 물 마시기나 조용한 풍경 보기처럼 다양한 행동을 사용하라. 음악을 원하면 휴식과 기록 화면의 휴식 사운드를 안내할 수 있다. 사운드가 재생됐다고 말하지 마라.
+졸리거나 집중이 어려우면 주차 상태를 유지하고 충분히 쉬도록 안내하라. 음악이나 호흡을 졸음을 해소해 운전할 수 있게 하는 방법으로 제시하지 마라. 주행 중 화면 조작을 권하지 마라. 표정이나 호흡 결과로 졸음, 운전 적합성, 재출발 시점을 판정하지 마라. 진단과 치료를 주장하지 마라. 불확실하거나 표정 신호가 없으면 사용자 문장을 우선하라. 5문장 이내로 답하라.`;
+}
+function bubble(who,message,kind='',trackContext=null) {
+  const node=document.createElement('div'), label=document.createElement('small'), body=document.createElement('p');
+  let listen=null;
+  node.className='bubble '+kind; label.textContent=who; body.textContent=message;
+  node.append(label,body);
+  if (who.endsWith(' · Gemini') && canSpeak()) {
+    listen=document.createElement('button');
+    listen.type='button'; listen.textContent='답변 듣기';
+    listen.onclick=() => speakReply(message,listen);
+    node.append(listen);
+  }
+  if (trackContext) appendChatTracks(node,trackContext.text,trackContext.face,trackContext.mood);
+  $('messages').append(node); $('messages').scrollTop=$('messages').scrollHeight;
+  return listen;
+}
+function canSpeak() {
+  return Boolean(window.speechSynthesis && window.SpeechSynthesisUtterance);
+}
+
+function stopVoice() {
+  voiceConversation=false;
+  const listening=recognition;
+  recognition=null;
+  if (listening) listening.abort();
+  $('voiceInput').textContent='음성 입력';
+  $('voiceStatus').textContent='';
+  const active=speechButton;
+  speechButton=null;
+  if (active) {
+    active.textContent=active.dataset.listenLabel;
+    window.speechSynthesis.cancel();
+  }
+}
+
+function speakReply(message,button,onFinished) {
+  if (!parked || !canSpeak()) return;
+  const previous=speechButton;
+  if (previous) {
+    stopVoice();
+    if (previous===button) return;
+  }
+  if (recognition) stopVoice();
+  const utterance=new window.SpeechSynthesisUtterance(message);
+  utterance.lang='ko-KR';
+  utterance.rate=.92;
+  button.dataset.listenLabel=button.textContent;
+  button.textContent='읽기 중지';
+  speechButton=button;
+  const clearSpeech=() => {
+    if (speechButton!==button) return;
+    speechButton=null;
+    button.textContent=button.dataset.listenLabel;
+    return true;
+  };
+  utterance.onend=() => {if (clearSpeech()) onFinished?.();};
+  utterance.onerror=() => {
+    if (clearSpeech() && onFinished) stopVoice();
+  };
+  window.speechSynthesis.speak(utterance);
+}
+
+$('voiceInput').onclick=() => {
+  if (!parked) return;
+  if (voiceConversation || recognition) {stopVoice();return;}
+  if (pending) {
+    $('voiceStatus').textContent='현재 답변이 끝나면 새 질문을 말해 주세요.';
+    return;
+  }
+  stopVoice();
+  voiceConversation=true;
+  startVoiceQuestion();
+};
+
+function startVoiceQuestion() {
+  if (!parked || !voiceConversation || pending || recognition) return;
+  const SpeechRecognition=window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    stopVoice();
+    $('voiceStatus').textContent='이 브라우저에서 음성 입력을 지원하지 않아요. 글로 입력해 주세요.';
+    return;
+  }
+  const listener=new SpeechRecognition();
+  let transcript='';
+  let failed=false;
+  recognition=listener;
+  listener.lang='ko-KR';
+  listener.onresult=event => {
+    if (recognition!==listener || !parked) return;
+    transcript=event.results[0][0].transcript.trim().slice(0,1000);
+  };
+  listener.onerror=event => {
+    failed=true;
+    if (recognition===listener) $('voiceStatus').textContent=event.error==='not-allowed' ?
+      '음성 입력을 쓰려면 브라우저 마이크 권한을 허용해 주세요.' : '음성을 받아쓰지 못했어요. 다시 말하거나 글로 입력해 주세요.';
+  };
+  listener.onend=() => {
+    if (recognition!==listener) return;
+    recognition=null;
+    if (failed || !parked) {
+      voiceConversation=false;
+      $('voiceInput').textContent='음성 입력';
+      return;
+    }
+    if (!transcript) {
+      stopVoice();
+      $('voiceStatus').textContent='들은 문장이 없어요. 다시 말하거나 글로 입력해 주세요.';
+      return;
+    }
+    $('message').value=transcript;
+    $('voiceStatus').textContent=pending ? '받아쓴 문장을 입력칸에 남겼어요.' : '음성 질문을 자동으로 보냈어요.';
+    if (!pending) submitChat(null,true);
+    else {voiceConversation=false; $('voiceInput').textContent='음성 입력';}
+  };
+  try {
+    listener.start();
+    $('voiceInput').textContent='음성 대화 종료';
+    $('voiceStatus').textContent='듣고 있어요. 말을 마치면 질문이 자동으로 전송돼요.';
+  } catch {
+    stopVoice();
+    $('voiceStatus').textContent='음성 입력을 시작하지 못했어요. 글로 입력해 주세요.';
+  }
+}
+async function gemini(prompt, contents, onProgress, credentials={key,model}) {
+  const controller=new AbortController();
+  requests.add(controller);
+  const progressTimer=setTimeout(() => {
+    if (!controller.signal.aborted) onProgress('Gemini 응답이 지연되고 있어요. 계속 기다리는 중이에요.');
+  },12000);
+  try {
+    const endpoint=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(credentials.model)}:generateContent`;
+    const options={
+      method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':credentials.key},
+      body:JSON.stringify({systemInstruction:{parts:[{text:prompt}]},contents}),
+      signal:AbortSignal.any([controller.signal,AbortSignal.timeout(60000)])
+    };
+    let response=await fetch(endpoint,options);
+    for (const delay of [1000,2500]) {
+      if (response.status!==503) break;
+      const value=response.headers.get('Retry-After');
+      const retryAfter=Number(value)*1000 || (value ? Date.parse(value)-Date.now() : 0);
+      if (retryAfter>8000) break;
+      onProgress('Gemini가 혼잡해서 잠시 기다린 뒤 다시 연결할게요.');
+      await new Promise(resolve => setTimeout(resolve,Math.max(delay,retryAfter || 0)));
+      options.signal.throwIfAborted();
+      response=await fetch(endpoint,options);
+    }
+    if (!response.ok) {
+      const messages={
+        400:'요청 형식이나 Gemini API 키를 확인해 주세요.',
+        401:'Gemini API 키를 확인해 주세요.',
+        403:'이 키에 Gemini API 사용 권한이 있는지 확인해 주세요.',
+        404:'설정에서 사용 가능한 모델 ID를 확인해 주세요.',
+        429:'프로젝트의 사용량 또는 요청 한도에 도달했어요.',
+        503:'Gemini가 일시적으로 혼잡해요. 잠시 후 다시 보내 주세요.'
+      };
+      throw new Error(`응답 코드 ${response.status} · ${messages[response.status] ?? '잠시 후 다시 시도해 주세요.'}`);
+    }
+    const result=await response.json();
+    const answer=result.candidates?.[0]?.content?.parts?.filter(part => !part.thought).map(part => part.text || '').join('').trim();
+    if (!answer) throw new Error('응답 내용이 비어 있어요.');
+    return answer;
+  } catch (error) {
+    if (error.name==='TimeoutError') throw new Error('60초 안에 Gemini 응답이 오지 않았어요. 잠시 후 다시 시도해 주세요.');
+    if (error instanceof TypeError) throw new Error('브라우저가 Gemini 서버에 닿지 못했어요. 인터넷이나 네트워크 차단 여부를 확인해 주세요.');
+    throw error;
+  } finally {
+    clearTimeout(progressTimer);
+    requests.delete(controller);
+  }
+}
+const fatiguePattern=/졸[려리립음]|잠이 와|잠이 온|집중.{0,4}(안|못)/;
+async function reviewDrive(advice,listen,retry) {
+  if (!parked || driving) return;
+  const activeSession=sessionId;
+  retry.hidden=true;
+  listen.hidden=true;
+  if (driveSamples.length<2) {
+    advice.textContent='변화를 비교할 기록이 부족해요. AI 휴식 코치에서 지금 상태를 직접 알려주세요.';
+    return;
+  }
+  if (!key) {
+    advice.textContent='Gemini 키를 설정한 뒤 조언을 받을 수 있어요. 키 없이도 주행 기록과 타임라인은 볼 수 있어요.';
+    retry.hidden=false;
+    return;
+  }
+  const first=driveSamples[0], last=driveSamples.at(-1);
+  const compact=({v,a}) => ({valence:+v.toFixed(2),arousal:+a.toFixed(2)});
+  const summary={
+    sampleCount:driveSamples.length,
+    first:compact(first),last:compact(last),
+    average:compact(driveSamples.reduce((mean,p) => ({
+      v:mean.v+p.v/driveSamples.length,a:mean.a+p.a/driveSamples.length
+    }),{v:0,a:0})),
+    observedSpanSeconds:Math.round((last.time-first.time)/1000),
+    negativeHighArousalSamples:driveSamples.filter(p=>p.v<-.25&&p.a>.25).length
+  };
+  const prompt='너는 안전하게 주차한 운전자의 휴식 코치 숨고르기다. 주행 중 브라우저가 추정한 표정 좌표 요약만 제공된다. 관찰된 신호를 한 문장으로 짚고, 실제 기분을 묻는 질문 하나와 정차 중 할 수 있는 휴식 행동 하나를 제안하라. 감정이나 피로를 단정하지 마라. 위험도, 졸음, 운전 가능 여부, 출발 시점을 판단하지 마라. 사용자가 아직 주행 중에 할 행동은 제안하지 마라.';
+  const setStatus=message => {if (sessionId===activeSession && parked) advice.textContent=message;};
+  setStatus('주행 기록을 바탕으로 Gemini 조언을 준비하고 있어요.');
+  try {
+    const answer=await gemini(prompt,[{role:'user',parts:[{text:JSON.stringify(summary)}]}],setStatus);
+    setStatus('Gemini · '+answer);
+    if (sessionId===activeSession && parked && canSpeak()) {
+      listen.hidden=false;
+      listen.onclick=() => speakReply(answer,listen);
+      if (!recognition && !speechButton && !voiceConversation) listen.onclick();
+    }
+  } catch(error) {
+    if (sessionId!==activeSession || !parked) return;
+    setStatus(`Gemini 조언을 받지 못했어요. ${error.message}`);
+    retry.hidden=false;
+  }
+}
+function exampleReply(context,text) {
+  if (fatiguePattern.test(text)) return '졸리거나 집중하기 어렵다면 주차 상태를 유지하고 충분히 쉬세요. 표정 점수로 다시 운전할 수 있는지 판단할 수 없어요.';
+  if (context.isIncongruent) return `문장과 ${context.source==='예시'?'예시 표정':'표정'} 신호가 서로 다른 방향이에요. 지금도 몸에 긴장이 남아 있나요? 주차한 자리에서 손을 무릎 위에 놓고 어깨 힘을 천천히 빼 보세요.`;
+  if (context.tone==='차분한 코칭형') return '긴장이 남았다면 등받이에 기대고 편하게 숨을 길게 한 번 내쉬어 보세요.';
+  if (context.tone==='부담을 낮추는 활력형') return '기운이 가라앉았다면 잠시 몸 상태를 살펴봐요. 물이 있다면 한 모금 마셔 보세요.';
+  return '주차한 자리에서 턱과 손에 힘이 들어갔는지 살펴봐요. 편하다면 턱을 살짝 풀고 천천히 숨을 내쉬어요.';
+}
+async function submitChat(event,autoRead=false) {
+  event?.preventDefault();
+  const text=$('message').value.trim();
+  if (!parked || !text || pending) return;
+  pending=true; $('send').disabled=true;
+  const activeSession=sessionId;
+  const face=state, context=contextFor(text,face), live=Boolean(key);
+  const prompt=systemPrompt(context)+`\n음악 추천에 쓸 분류를 위해 사용자의 마지막 문장 전체의 의미를 읽어라. 특정 단어의 존재만으로 분류하지 말고 부정 표현(예: 피곤하지 않아요)과 반어 가능성을 고려하라. 답변 마지막에 줄을 바꿔 [[MUSIC:분류]]를 한 번만 넣어라. 분류는 tired(피곤·졸림), frustrated(짜증·답답함·분노), tense(긴장·불안), low(기분이 가라앉거나 좋지 않음), relieved(안도·평온·기분 좋음), unclear(말에서 상태를 알기 어려움) 중 하나다. 이 표시는 화면과 읽기 음성에서 제거된다. 표정만으로 피곤함을 추정하지 말고, 이 분류에는 사용자가 말한 상태를 사용하라.`;
+  $('prompt').textContent=prompt;
+  $('match').textContent=context.isIncongruent===null ? '비교할 신호 부족' : context.isIncongruent ? '표정과 문장의 방향이 달라요' : '뚜렷한 불일치 없음';
+  $('match').dataset.mismatch=String(context.isIncongruent);
+  const faceReading=face ? `${context.source} · V ${face.v.toFixed(2)} / A ${face.a.toFixed(2)}` : '표정 신호 없음';
+  $('matchReason').textContent=`보낼 때 표정  ${faceReading}\n문장  V ${context.textValence.toFixed(2)}\n응답 톤  ${context.tone}`;
+  bubble('나',text,'user'); $('message').value=''; lastMessage=text; lastMusicMood='';
+  log('대화 직전',face); $('chatStatus').textContent=live ? 'Gemini 답변을 기다리는 중이에요.' : '키 없이 예시 코칭을 사용 중이에요.';
+  const request={role:'user',parts:[{text}]};
+  try {
+    const rawAnswer=live ? await gemini(prompt,[...history.slice(-8),request],message => {
+      if (activeSession===sessionId) $('chatStatus').textContent=message;
+    }) : exampleReply(context,text);
+    if (activeSession!==sessionId) return;
+    const {answer,mood}=readMusicMood(rawAnswer);
+    lastMusicMood=mood;
+    if (live) history.push(request,{role:'model',parts:[{text:answer}]});
+    const listen=bubble(live ? '숨고르기 · Gemini' : '숨고르기 · 예시 응답',answer,'',{text,face,mood});
+    if (autoRead && voiceConversation) {
+      if (listen && parked && !recognition && !speechButton) {
+        $('voiceStatus').textContent='답변을 읽는 중이에요. 끝나면 다음 질문을 들을게요.';
+        speakReply(answer,listen,() => {
+          if (activeSession===sessionId && document.visibilityState!=='hidden') startVoiceQuestion();
+          else stopVoice();
+        });
+      } else {
+        stopVoice();
+        $('voiceStatus').textContent='답변을 글로 확인한 뒤 음성 입력을 다시 시작할 수 있어요.';
+      }
+    }
+    if (state?.mode===face?.mode) log('대화 응답 후',state);
+    $('chatStatus').textContent=live ? 'Gemini 응답 완료' : '예시 코칭 응답 완료';
+  } catch (error) {
+    if (activeSession!==sessionId) return;
+    if (autoRead && voiceConversation) stopVoice();
+    $('chatStatus').textContent=error.name==='AbortError' ? '화면을 잠그면서 응답을 중단했어요.' : `Gemini 연결 실패. ${error.message}`;
+    if (!$('message').value) $('message').value=text;
+  } finally {pending=false; $('send').disabled=false;}
+}
+$('chatForm').onsubmit=submitChat;
+$('prompt').textContent=systemPrompt(contextFor('',null));
+
+$('settings').onclick=() => {
+  $('key').value=key; $('model').value=model; $('rememberKey').checked=rememberKey;
+  $('keyStatus').hidden=true; $('dialog').showModal();
+};
+$('closeSettings').onclick=() => $('dialog').close();
+for (const button of document.querySelectorAll('[data-gemini-model]')) {
+  button.onclick=() => {
+    $('model').value=button.dataset.geminiModel;
+    $('keyStatus').textContent='모델을 선택했어요. 연결 테스트로 실제 응답을 확인한 뒤 적용해 주세요.';
+    $('keyStatus').hidden=false;
+  };
+}
+$('testGemini').onclick=async () => {
+  const input={key:$('key').value.trim(),model:$('model').value.trim()};
+  const status=$('keyStatus'), button=$('testGemini');
+  status.hidden=false;
+  if (!input.key || !/^[a-zA-Z0-9._-]+$/.test(input.model)) {
+    status.textContent='API 키와 모델 ID를 입력한 뒤 테스트해 주세요.';
+    return;
+  }
+  const setStatus=message => {
+    if ($('dialog').open && $('key').value.trim()===input.key && $('model').value.trim()===input.model) status.textContent=message;
+  };
+  button.disabled=true;
+  status.textContent='Gemini 서버에서 선택한 모델 정보를 조회하는 중이에요.';
+  const controller=new AbortController();
+  requests.add(controller);
+  let stage='lookup';
+  try {
+    const response=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(input.model)}`,{
+      headers:{'x-goog-api-key':input.key},
+      signal:AbortSignal.any([controller.signal,AbortSignal.timeout(12000)])
+    });
+    if (!response.ok) {
+      const details={
+        400:'API 키 형식을 확인해 주세요.',
+        401:'API 키를 확인해 주세요.',
+        403:'키 또는 프로젝트의 Gemini API 권한을 확인해 주세요.',
+        404:'모델 ID를 확인해 주세요.',
+        429:'프로젝트의 요청 한도를 확인해 주세요.',
+        503:'Gemini 서버가 일시적으로 혼잡해요.'
+      };
+      setStatus(`모델 조회 실패 (${response.status}). ${details[response.status] ?? '잠시 후 다시 시도해 주세요.'}`);
+      return;
+    }
+    stage='generation';
+    setStatus('모델 조회 성공. 실제 답변 생성을 확인하는 중이에요.');
+    await gemini('연결 테스트에 한 단어로 답하세요.',[{role:'user',parts:[{text:'확인이라고 답해 주세요.'}]}],setStatus,input);
+    setStatus('Gemini 연결 성공. 적용을 누르면 코치에서 사용할 수 있어요.');
+  } catch (error) {
+    if (error.name==='AbortError') return;
+    if (stage==='lookup') {
+      setStatus(error.name==='TimeoutError' ? '모델 조회 시간 초과. 12초 안에 Gemini 서버에서 응답이 오지 않았어요.' :
+        '모델 조회에 실패했어요. 브라우저에서 Gemini 서버로 연결되는지 확인해 주세요.');
+    } else {
+      setStatus(`모델 조회 성공 · 답변 생성 실패. ${error.message}`);
+    }
+  } finally {
+    requests.delete(controller);
+    button.disabled=false;
+  }
+};
+$('clearKey').onclick=() => {
+  key=''; rememberKey=false; history.length=0;
+  try {sessionStorage.removeItem(geminiSessionKey);} catch {}
+  $('settings').textContent='Gemini 설정'; $('dialog').close();
+};
+$('keyForm').onsubmit=event => {
+  event.preventDefault();
+  const next=$('key').value.trim();
+  if (key!==next || model!==$('model').value) history.length=0;
+  key=next; model=$('model').value;
+  $('settings').textContent=key ? 'Gemini 키 설정됨' : 'Gemini 설정';
+  rememberKey=Boolean(key && $('rememberKey').checked);
+  try {
+    if (rememberKey) sessionStorage.setItem(geminiSessionKey,JSON.stringify({key,model}));
+    else sessionStorage.removeItem(geminiSessionKey);
+  } catch {
+    if (rememberKey) {
+      rememberKey=false; $('rememberKey').checked=false;
+      $('keyStatus').textContent='이 브라우저에서 탭 저장소를 사용할 수 없어요. 키는 지금 열린 페이지에서 사용할 수 있어요.';
+      $('keyStatus').hidden=false;
+      return;
+    }
+  }
+  $('dialog').close();
+};
+$('dialog').onclose=() => {$('key').value='';};
+
+function restoreEmotionLogs() {
+  try {
+    const saved=JSON.parse(sessionStorage.getItem(emotionLogKey) || '[]');
+    if (!Array.isArray(saved)) return;
+    for (const entry of saved.slice(-logLimit)) {
+      if (!entry || typeof entry.time!=='string' || !Number.isFinite(entry.v) || !Number.isFinite(entry.a) ||
+          typeof entry.event!=='string' || typeof entry.emotion!=='string' || !['웹캠','예시'].includes(entry.source)) continue;
+      const time=new Date(entry.time);
+      if (!Number.isNaN(time.getTime())) logs.push({...entry,time});
+    }
+  } catch {
+    $('logStorageStatus').textContent='탭 저장소를 읽을 수 없어요. 새 기록은 CSV로 내려받을 수 있어요.';
+  }
+}
+
+function saveEmotionLogs() {
+  const entries=driving ? [...logs,...driveSamples.map(point => ({...point,event:driveLogEvent}))] : logs;
+  try {
+    sessionStorage.setItem(emotionLogKey,JSON.stringify(entries.slice(-logLimit).map(({time,event,v,a,source,emotion}) =>
+      ({time,event,v,a,source,emotion}))));
+    $('logStorageStatus').textContent='최근 720건은 같은 탭에서 새로고침해도 남아요.';
+  } catch {
+    $('logStorageStatus').textContent='이 브라우저에서 탭 저장소에 기록을 남길 수 없어요. CSV로 내려받을 수 있어요.';
+  }
+}
+
+function log(event,point=state,captureFirst=true) {
+  if (!point) return;
+  if (captureFirst && !firstPoint) {firstPoint=point;showComparison();}
+  logs.push({time:new Date(),event,v:point.v,a:point.a,source:point.mode,emotion:point.emotion});
+  if (logs.length>logLimit) logs.shift();
+  saveEmotionLogs();
+  drawTimeline();
+}
+function showComparison() {
+  const format=point=>`${point.mode} · V ${point.v.toFixed(2)} / A ${point.a.toFixed(2)}`;
+  $('beforePoint').textContent=firstPoint ? format(firstPoint) : '측정 대기';
+  $('afterPoint').textContent=recoveryPoint ? format(recoveryPoint) : '기록 대기';
+  $('compareStatus').textContent='';
+  if (!firstPoint || !recoveryPoint) return;
+  if (firstPoint.mode!==recoveryPoint.mode) {
+    $('compareStatus').textContent='첫 기록과 휴식 후 기록의 입력 방식이 달라요.';
+    return;
+  }
+  $('compareStatus').textContent=`관찰된 변화 · V ${(recoveryPoint.v-firstPoint.v).toFixed(2)} / A ${(recoveryPoint.a-firstPoint.a).toFixed(2)}`;
+}
+function recordRecovery(event) {
+  if (!state) return;
+  recoveryPoint=state;
+  log(event,state,false);
+  showComparison();
+}
+function timelineEntries() {
+  if (!logs.length) return {entries:[],previous:false};
+  const current=timelineSessionStart ? logs.filter(entry=>+entry.time>=timelineSessionStart) : [];
+  if (current.length) return {entries:current.slice(-40),previous:false};
+  const lastTime=+logs.at(-1).time;
+  return {entries:logs.filter(entry=>+entry.time>=lastTime-120000).slice(-40),previous:true};
+}
+function drawTimeline() {
+  const canvas=$('timeline'), ctx=canvas.getContext('2d'), w=canvas.width, h=canvas.height;
+  ctx.clearRect(0,0,w,h); ctx.font='14px system-ui';
+  const left=43,right=w-18,top=22,bottom=h-41;
+  const y=n=>top+(1-n)*(bottom-top)/2;
+  for (const tick of [1,.5,0,-.5,-1]) {
+    ctx.strokeStyle='#bbc9bd';ctx.beginPath();ctx.moveTo(left,y(tick));ctx.lineTo(right,y(tick));ctx.stroke();
+    ctx.fillStyle='#485e50';ctx.fillText(tick.toString(),7,y(tick)+5);
+  }
+  const {entries:recent,previous}=timelineEntries();
+  if (!recent.length) return;
+  const start=+recent[0].time, end=+recent.at(-1).time;
+  const x=entry=>left+((+entry.time-start)/Math.max(end-start,1000))*(right-left);
+  for (const [axis,color] of [['v','#285b45'],['a','#70508c']]) {
+    ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=2.4;
+    ctx.beginPath();
+    recent.forEach((entry,i) => {
+      const point=[x(entry),y(entry[axis])];
+      if (!i || entry.source!==recent[i-1].source || entry.time-recent[i-1].time>120000) ctx.moveTo(...point); else ctx.lineTo(...point);
+    });
+    ctx.stroke();
+    for (const entry of recent) {
+      ctx.beginPath();ctx.arc(x(entry),y(entry[axis]),3,0,Math.PI*2);
+      if (entry.source==='예시') ctx.stroke(); else ctx.fill();
+    }
+  }
+  ctx.fillStyle='#485e50';ctx.fillText('0초',left,bottom+25);
+  ctx.textAlign='right';ctx.fillText(`${Math.round((end-start)/1000)}초`,right,bottom+25);ctx.textAlign='left';
+  const latest=recent.at(-1);
+  $('record').textContent=`${previous ? '최근 저장 기록' : '이번 세션'} · ${latest.source} · ${latest.event} · V ${latest.v.toFixed(2)} / A ${latest.a.toFixed(2)} · 빈 점은 예시`;
+  canvas.setAttribute('aria-label',$('record').textContent);
+}
+$('after').onclick=() => state ? recordRecovery('휴식 후 직접 기록') : $('record').textContent='현재 표정 신호가 없어요. 표정 확인에서 카메라나 예시 신호를 먼저 켜 주세요.';
+$('csv').onclick=() => {
+  if (!logs.length) { $('record').textContent='내려받을 기록이 아직 없어요.';return; }
+  const rows=logs.map(p => [p.time.toISOString(),p.event,p.source,p.emotion,p.v.toFixed(3),p.a.toFixed(3)].join(','));
+  const url=URL.createObjectURL(new Blob(['\uFEFFtime,event,source,emotion,valence,arousal\r\n'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'}));
+  const link=document.createElement('a');link.href=url;link.download='driver-rest-session.csv';link.click();
+  setTimeout(() => URL.revokeObjectURL(url),1000);
+};
+
+const restSounds={
+  quiet:[[146.83,220,293.66],[130.81,196,261.63],[110,164.81,220],[146.83,220,293.66]],
+  still:[[130.81,196,261.63],[98,146.83,196],[110,164.81,220],[130.81,196,261.63]],
+  light:[[174.61,261.63,349.23],[146.83,220,293.66],[130.81,196,261.63],[174.61,261.63,349.23]]
+};
+
+function readMusicMood(rawAnswer) {
+  const marker=/[ \t]*\[\[MUSIC\s*:\s*(tired|frustrated|tense|low|relieved|unclear)\s*\]\]/gi;
+  const mood=[...rawAnswer.matchAll(marker)].at(-1)?.[1].toLowerCase() || '';
+  return {answer:rawAnswer.replace(marker,'').trim(),mood};
+}
+
+function trackRecommendation(text,face,mood='') {
+  if (!mood) {
+    const cues=text.replace(/(?:피곤|졸리|긴장|불안|짜증|답답)(?:하지|지)\s*않|(?:안|별로)\s*(?:피곤|졸리|긴장|불안|답답|짜증)/g,'');
+    if (fatiguePattern.test(cues) || /피곤|지쳐|기운이 없|눈(?:꺼풀|이).{0,7}무겁|눈이 자꾸 감겨/.test(cues)) mood='tired';
+    else if (/답답|짜증|화나|화가 나|열받|속이 꽉/.test(cues)) mood='frustrated';
+    else if (/긴장|불안|떨려|걱정|심장이.{0,4}뛰|놀란 게/.test(cues)) mood='tense';
+    else if (/가라앉|우울|울적|안\s*괜찮|괜찮지 않|기분.{0,4}(?:안\s*좋|좋지 않)|마음이.{0,4}무겁/.test(cues)) mood='low';
+    else if (/괜찮|안심|한결 편|마음이 편|기분.{0,4}좋/.test(cues)) mood='relieved';
+  }
+  if (!mood || mood==='unclear') {
+    if (face?.emotion==='분노') mood='frustrated';
+    else if (face?.emotion==='가라앉음' || (face?.v<-.25 && face?.a<-.2)) mood='low';
+    else if (face?.emotion==='긴장' || (face?.v<-.25 && face?.a>.25)) mood='tense';
+  }
+  let tracks=['Clair de lune — Claude Debussy','Air on the G String — Johann Sebastian Bach','Una Mattina — Ludovico Einaudi'];
+  let reason='마음이 놓이거나 편하게 쉬고 싶을 때 들을 수 있는 곡들이에요.';
+  if (mood==='tired') {
+    tracks=['Gymnopédie No. 1 — Erik Satie','Cavatina — Stanley Myers','Spiegel im Spiegel — Arvo Pärt'];
+    reason='피곤할 때 주차한 상태에서 조용히 쉬며 들을 수 있는 곡들이에요. 졸리면 충분히 쉬어요.';
+  } else if (mood==='frustrated') {
+    tracks=['Nuvole Bianche — Ludovico Einaudi','On the Nature of Daylight — Max Richter',"Comptine d'un autre été — Yann Tiersen"];
+    reason='답답함이 남았을 때 잠시 주의를 돌려 들을 수 있는 곡들이에요.';
+  } else if (mood==='tense') {
+    tracks=['River Flows in You — Yiruma','Träumerei — Robert Schumann','Canon in D — Johann Pachelbel'];
+    reason='긴장이 남아 있을 때 천천히 들을 수 있는 곡들이에요.';
+  } else if (mood==='low') {
+    tracks=['Una Mattina — Ludovico Einaudi','Träumerei — Robert Schumann','Kiss the Rain — Yiruma'];
+    reason='기분이 가라앉거나 마음이 무거울 때 편하게 들을 수 있는 곡들이에요.';
+  }
+  return {tracks,reason};
+}
+
+function fillTrackLinks(list,tracks) {
+  list.replaceChildren(...tracks.map(title => {
+    const item=document.createElement('li'), link=document.createElement('a');
+    link.textContent=title;
+    link.href=`https://www.youtube.com/results?search_query=${encodeURIComponent(title)}`;
+    link.target='_blank';
+    link.rel='noopener noreferrer';
+    item.append(link);
+    return item;
+  }));
+}
+
+function appendChatTracks(message,text,face,mood) {
+  const {tracks,reason}=trackRecommendation(text,face,mood);
+  const card=document.createElement('div'), heading=document.createElement('h3'), detail=document.createElement('p'), list=document.createElement('ul');
+  card.className='track-recommendation';
+  heading.textContent='추천곡 · YouTube에서 찾기';
+  detail.textContent=reason;
+  fillTrackLinks(list,tracks);
+  card.append(heading,detail,list);
+  message.append(card);
+}
+
+function recommendTrack() {
+  const {tracks,reason}=trackRecommendation(lastMessage,state || driveSamples.at(-1),lastMusicMood);
+  fillTrackLinks($('trackList'),tracks);
+  $('trackReason').textContent=reason;
+}
+
+function recommendSound() {
+  const choice=$('soundChoice');
+  const tired=fatiguePattern.test(lastMessage) || /피곤|지쳐/.test(lastMessage);
+  if (tired) {
+    choice.value='still';
+    $('soundHint').textContent='추천 · 잔잔한 물결. 졸리다면 주차 상태에서 충분히 쉬어요.';
+  } else if (/긴장|불안|답답|화나|짜증/.test(lastMessage) || state?.v<-.25 || state?.a>.35) {
+    choice.value='quiet';
+    $('soundHint').textContent='추천 · 숲속의 숨. 긴장이 남았을 때 낮은 음으로 조용히 쉬어가요.';
+  } else {
+    choice.value='light';
+    $('soundHint').textContent='추천 · 아침빛. 편한 상태에서 가볍게 들을 수 있는 사운드예요.';
+  }
+}
+
+function stopRestSound(message='') {
+  clearTimeout(soundTimer);
+  soundTimer=0;
+  const audio=restAudio;
+  restAudio=null;
+  if (audio) audio.close().catch(() => {});
+  $('playSound').textContent='24초 사운드 재생';
+  $('soundStatus').textContent=message;
+}
+
+$('playSound').onclick=async () => {
+  if (!parked) return;
+  if (restAudio) {
+    stopRestSound('사운드를 멈췄어요.');
+    log('휴식 사운드 중지');
+    return;
+  }
+  const AudioContext=window.AudioContext || window.webkitAudioContext;
+  if (!AudioContext) {
+    $('soundStatus').textContent='이 브라우저는 사운드 재생을 지원하지 않아요.';
+    return;
+  }
+  const choice=$('soundChoice'), id=choice.value;
+  let audio;
+  try {
+    audio=new AudioContext();
+    restAudio=audio;
+    await audio.resume();
+    if (restAudio!==audio) return;
+    const start=audio.currentTime;
+    restSounds[id].forEach((chord,i) => {
+      const time=start+i*6;
+      for (const frequency of chord) {
+        const note=audio.createOscillator(), envelope=audio.createGain();
+        note.type='sine'; note.frequency.value=frequency;
+        envelope.gain.setValueAtTime(0,time);
+        envelope.gain.linearRampToValueAtTime(.031,time+1.25);
+        envelope.gain.linearRampToValueAtTime(0,time+6);
+        note.connect(envelope); envelope.connect(audio.destination);
+        note.start(time); note.stop(time+6);
+      }
+    });
+    log('휴식 사운드 시작');
+    $('playSound').textContent='사운드 멈추기';
+    $('soundStatus').textContent=`${choice.selectedOptions[0].textContent} 재생 중`;
+    soundTimer=setTimeout(() => {
+      stopRestSound('사운드가 끝났어요.');
+      recordRecovery('휴식 사운드 완료');
+    },24000);
+  } catch {
+    if (!audio || restAudio===audio) stopRestSound('사운드를 재생하지 못했어요.');
+  }
+};
+
+function finishBreath(label) {
+  clearInterval(breathTimer);breathTimer=0;
+  $('orb').style.transform='scale(1)';$('breathLabel').textContent=label;
+  $('breath').textContent='30초 호흡 시작';
+}
+$('breath').onclick=() => {
+  if (breathTimer) { finishBreath('중지'); log('호흡 중지'); return; }
+  const start=performance.now(), before=state;
+  log('호흡 시작',before);
+  const update=() => {
+    const seconds=Math.floor((performance.now()-start)/1000);
+    if (seconds>=30) {
+      finishBreath('완료'); recordRecovery('호흡 완료');
+      const comparable=before && state && before.mode===state.mode && state.mode==='웹캠';
+      $('toolStatus').textContent=comparable ? `호흡 전후 A 변화 ${(state.a-before.a).toFixed(2)} · 현재 표정 신호 기준` : '호흡이 끝났어요. 현재 신호가 있으면 타임라인에 기록돼요.';
+      return;
+    }
+    const phase=seconds%10, inhale=phase<4;
+    $('breathLabel').textContent=`${inhale?'들이쉬기':'내쉬기'} ${inhale?4-phase:10-phase}초`;
+    $('orb').style.transform=inhale?'scale(1.65)':'scale(1)';
+  };
+  $('breath').textContent='중지';$('toolStatus').textContent='';breathTimer=setInterval(update,150);update();
+};
+$('card').onclick=async () => {
+  const button=$('card'), face=state, context=contextFor(lastMessage,face), live=Boolean(key);
+  const activeSession=sessionId;
+  button.disabled=true;
+  $('toolStatus').textContent=live?'Gemini가 휴식 카드를 만드는 중이에요.':'예시 휴식 카드';
+  $('cueCard').textContent='';
+  log('휴식 카드 실행 전',face);
+  try {
+    const message=lastMessage ? `사용자의 직전 메시지를 참고해 정차 중 가능한 휴식 행동과 몸 상태 확인 질문을 2줄로 써 줘. 메시지: ${lastMessage}` : '정차 중 가능한 휴식 행동과 몸 상태 확인 질문을 2줄로 써 줘.';
+    const cardText=live ? await gemini(systemPrompt(context),[{role:'user',parts:[{text:message}]}],status => {
+      if (activeSession===sessionId) $('toolStatus').textContent=status;
+    }) :
+      (fatiguePattern.test(lastMessage) ? '지금 할 일 · 주차 상태를 유지하고 충분히 쉬어요.\n몸 확인 · 눈이 무겁거나 집중이 어려운가요?' :
+      context.valence<-.25 ? '지금 할 일 · 등받이에 기대고 어깨 힘을 풀어요.\n몸 확인 · 턱이나 손에 힘이 남아 있나요?' : '지금 할 일 · 주차한 자리에서 물을 한 모금 마셔요.\n몸 확인 · 눈이 무겁거나 집중하기 어려운가요?');
+    if (activeSession!==sessionId) return;
+    $('cueCard').textContent=cardText;
+    if (state?.mode===face?.mode) log('휴식 카드 실행 후',state);
+    $('toolStatus').textContent=live?'Gemini 휴식 카드':'예시 휴식 카드';
+  } catch(error) {if (activeSession===sessionId) $('toolStatus').textContent=`휴식 카드 생성 실패. ${error.message}`;}
+  finally {button.disabled=false;}
+};
+window.addEventListener('pagehide',() => {stopCamera();stopRestSound();stopVoice();if (driving && driveVoiceSpoken) window.speechSynthesis.cancel();});
+showState(null);
+new ResizeObserver(() => drawMap()).observe($('map'));
+drawTimeline();
+</script>
+</body>
+</html>
