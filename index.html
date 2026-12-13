@@ -1125,8 +1125,10 @@ function recordRecovery(event) {
 }
 function timelineEntries() {
   if (!logs.length) return {entries:[],previous:false};
-  const current=timelineSessionStart ? logs.filter(entry=>+entry.time>=timelineSessionStart) : [];
-  if (current.length) return {entries:current.slice(-40),previous:false};
+  if (timelineSessionStart) {
+    const current=logs.filter(entry=>+entry.time>=timelineSessionStart);
+    return {entries:current.slice(-40),previous:false};
+  }
   const lastTime=+logs.at(-1).time;
   return {entries:logs.filter(entry=>+entry.time>=lastTime-120000).slice(-40),previous:true};
 }
@@ -1140,7 +1142,11 @@ function drawTimeline() {
     ctx.fillStyle='#485e50';ctx.fillText(tick.toString(),7,y(tick)+5);
   }
   const {entries:recent,previous}=timelineEntries();
-  if (!recent.length) return;
+  if (!recent.length) {
+    $('record').textContent='이번 세션에 아직 표정 기록이 없어요.';
+    canvas.setAttribute('aria-label',$('record').textContent);
+    return;
+  }
   const start=+recent[0].time, end=+recent.at(-1).time;
   const x=entry=>left+((+entry.time-start)/Math.max(end-start,1000))*(right-left);
   for (const [axis,color] of [['v','#285b45'],['a','#70508c']]) {
